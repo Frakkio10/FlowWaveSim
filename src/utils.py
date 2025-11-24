@@ -25,10 +25,19 @@ def save_data(fl, grpname, ext_flag, **kwargs):
                     if not fl.swmr_mode:
                         fl.swmr_mode = True
                 else:
+                    # grp.create_dataset(
+                    #     key, (1,) + val.shape,
+                    #     chunks=(1,) + val.shape,
+                    #     maxshape=(None,) + val.shape,
+                    #     dtype=val.dtype
+                    # )
                     grp.create_dataset(
-                        key, (1,) + val.shape,
-                        chunks=(1,) + val.shape,
+                        key,
+                        shape=(1,) + val.shape,
                         maxshape=(None,) + val.shape,
+                        chunks=(1,) + val.shape,     # chunk along time axis only
+                        compression="gzip",
+                        compression_opts=4,          # reasonable compression level
                         dtype=val.dtype
                     )
                     if not fl.swmr_mode:

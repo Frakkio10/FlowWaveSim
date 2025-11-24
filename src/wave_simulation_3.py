@@ -6,19 +6,19 @@ from src.utils import save_data, initialize_field, field_from_nk, U_y_profile, p
 from config.definitions import HD5_DIR
 import os
 #%%
-nx, ny     = 512, 512                  # grid resolution
-dx         = 4e-4 # m
+nx, ny     = 1024, 1024                  # grid resolution
+dx         = 2e-4 # m
 dt         = 1e-4 #s 
 n_steps    = 200
 save_every = 1
 
 # Physics options
-mode = "y_velocity + phase + shear"    # or "y_velocity", "y_velocity + phase", "y_velocity + phase + shear", 
+mode = "y_velocity + phase "    # or "y_velocity", "y_velocity + phase", "y_velocity + phase + shear", 
 include_phase = "phase" in mode
 include_shear = "shear" in mode
 
 U0 = 10 # 4.0        # base poloidal velocity m/s
-S  = -50 #0.5 # 0.5 * 1e-2          # shear rate (for U_y(x) = U0 + S*(x - Lx/2))
+S  = 0 #-50 #0.5 # 0.5 * 1e-2          # shear rate (for U_y(x) = U0 + S*(x - Lx/2))
 
 ky_c   = 0.8e3    # m
 omega0 = 12       # s-1
@@ -27,7 +27,7 @@ cs     = 5        # phase velocity magnitude m/s (for linear dispersion relation
 # Initial condition
 init_type = "tilt"     # "packet" , "plane" or 'tilt' 
 direction = "horizontal" # direction of propagation
-disp_type = 'linear'      # 'quadratic
+disp_type = 'ITG'      # 'quadratic
 
 # ======================================================
 #                   NUMERICAL SETUP
@@ -60,7 +60,7 @@ n_xy      = field_from_nk(n_kx_ky)
 #               FIELD, SPECTRUM PLOTs
 # ======================================================
 
-# plt.pcolormesh(x, y, n_xy, cmap = 'seismic')
+plt.pcolormesh(x, y, n_xy, cmap = 'seismic')
 plot_spectrum(n_xy, kx, ky)
 #%%
 n_xky0 = np.fft.fft(n_xy.T, axis=1)   # shape (nx, nky)
@@ -100,7 +100,7 @@ n_xkyt = propagate(n_xky0, U_xky, omega_ky, t)
 # ======================================================
 
 
-output_file = HD5_DIR.joinpath('final_test/advection_linear_shear.h5')
+output_file = HD5_DIR.joinpath('final_test/advection_ITG.h5')
 
 if not output_file.parent.exists():
     os.makedirs(output_file.parent)

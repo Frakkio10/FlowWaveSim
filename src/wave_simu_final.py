@@ -3,8 +3,7 @@ import numpy as np
 import h5py
 import matplotlib.pyplot as plt
 import os
-from matplotlib.animation import FuncAnimation, PillowWriter
-from config.definitions import HD5_DIR, GIF_DIR
+from config.definitions import HD5_DIR
 from src.utils import save_data
 
 
@@ -13,7 +12,7 @@ Lx, Ly = 32*np.pi, 32*np.pi #Size of the box, which sets the Fourier space resol
 dx,dy=Lx/Nx,Ly/Ny
 dkx,dky=2*np.pi/Lx, 2*np.pi/Ly
 xl,yl = np.arange(0,Lx,dx),np.arange(0,Ly,dy)
-x,y = np.meshgrid(x,y,indexing="ij")
+x,y = np.meshgrid(xl,yl,indexing="ij")
 kxl=np.r_[0.5:int(Nx/2),-int(Nx/2):-0.1]*dkx
 kyl=np.r_[0.5:int(Ny/2+1)]*dky
 kx,ky=np.meshgrid(kxl,kyl,indexing='ij')
@@ -25,7 +24,7 @@ x, y = x * rhos, y * rhos
 U0         = -10 * np.ones_like(Nx) # 4.0 
 S          = 0 # -30  #-50
 dt, Nt     = 1e-4, 128
-phase      = np.exp(1j * 2 * np.pi * np.random.random(kx.shape) - np.pi)
+phase      = np.exp(1j * 2 * (np.pi * np.random.random(kx.shape) - np.pi))
 #%%
 
 a, b = 1, 2
@@ -135,7 +134,7 @@ n_txky = np.einsum('ij,ijl->lij',n_xky0,np.exp(-1j*np.multiply.outer(omega_ky + 
 # %%
 #%%
 block = 10
-output_file = HD5_DIR.joinpath('kolmogorov/advection_ITG.h5')
+output_file = HD5_DIR.joinpath('kolmogorov/mixed_advection.h5')
 
 # Convert data to complex64 before saving
 n_txky_complex64 = n_txky.astype(np.complex64)  # assuming n_xkyt shape (nt, nx, nky)
